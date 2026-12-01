@@ -2,7 +2,7 @@ name: Java backend
 
 on:
   push:
-    branches: [main]
+    branches: [main, devin/1796099965-java-backend-scaffold]
   pull_request:
 
 jobs:
