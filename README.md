@@ -121,6 +121,18 @@ cd java_target
 ./mvnw spring-boot:run        # GET http://localhost:8080/api/health -> {"status":"UP"}
 ```
 
+### React frontend (`react_frontend/`)
+
+Vite + React 18 + TypeScript (strict), ESLint, Vitest + React Testing Library. The dev server
+proxies `/api` to the Java backend on `localhost:8080`, so start the backend first.
+
+```bash
+cd react_frontend
+npm ci
+npm run lint && npm test && npm run build
+npm run dev                   # http://localhost:5173 shows the backend health status
+```
+
 ---
 
 ## The Migration Playbook
