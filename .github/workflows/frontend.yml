@@ -1,0 +1,28 @@
+name: React frontend
+
+on:
+  push:
+    branches: [main, devin/1796099965-java-backend-scaffold]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react_frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: react_frontend/package-lock.json
+      - run: npm ci
+      - name: Generated API types match api/openapi.yaml
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

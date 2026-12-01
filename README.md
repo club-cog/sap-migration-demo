@@ -142,8 +142,15 @@ proxies `/api` to the Java backend on `localhost:8080`, so start the backend fir
 cd react_frontend
 npm ci
 npm run lint && npm test && npm run build
-npm run dev                   # http://localhost:5173 shows the backend health status
+npm run dev                   # http://localhost:5173 → /inventory, /vendors, /orders
+npm run generate:api          # regenerate src/api/schema.d.ts after editing api/openapi.yaml
 ```
+
+MUI for components, React Router for `/inventory`, `/vendors` and `/orders` under a shared layout
+(`src/components/Layout.tsx`), and TanStack Query for data fetching. `src/api/client.ts` is a typed
+fetch wrapper over the types generated from `api/openapi.yaml`; non-2xx responses throw `ApiError`
+with the backend's `return_message`, which `ErrorState` in `src/components/QueryStates.tsx` displays.
+CI (`.github/workflows/frontend.yml`) fails if the generated types are out of date.
 
 ---
 

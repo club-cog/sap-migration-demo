@@ -1,29 +1,51 @@
-import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import App from './App.tsx';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { jsonResponse, renderRoute } from './test-utils';
 
-describe('App', () => {
+describe('App shell', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ status: 'UP' })));
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the backend status from /api/health', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ status: 'UP' }), { status: 200 }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
+  it.each([
+    ['/inventory', 'Inventory report', 'Inventory'],
+    ['/vendors', 'Vendor lookup', 'Vendors'],
+    ['/orders', 'Order sync', 'Orders'],
+  ])('renders the placeholder page for %s', async (path, heading, tab) => {
+    renderRoute(path);
 
-    render(<App />);
-
-    expect(await screen.findByText('UP')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
+    expect(await screen.findByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: tab, selected: true })).toBeInTheDocument();
   });
 
-  it('shows an error when the backend is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 502 })));
+  it('redirects / to /inventory', async () => {
+    renderRoute('/');
 
-    render(<App />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Inventory report' })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/inventory');
+  });
 
-    expect(await screen.findByText('unreachable (HTTP 502)')).toBeInTheDocument();
+  it('navigates between routes from the shared navigation', async () => {
+    renderRoute('/inventory');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+
+    await userEvent.click(within(nav).getByRole('tab', { name: 'Vendors' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Vendor lookup' })).toBeInTheDocument();
+
+    await userEvent.click(within(nav).getByRole('tab', { name: 'Orders' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Order sync' })).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/orders');
+  });
+
+  it('shows the backend health from /api/health', async () => {
+    renderRoute('/inventory');
+
+    expect(await screen.findByText('Backend: UP')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith('/api/health', expect.objectContaining({ method: 'GET' }));
   });
 });
