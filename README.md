@@ -89,6 +89,18 @@ sap-migration-demo/
 
 ---
 
+## Local Development
+
+From the repo root (needs Python 3.11+, JDK 21, Node 20+):
+
+```bash
+make dev    # Java backend on :8080 + Vite dev server on :5173 (Ctrl-C stops both)
+make test   # Python pytest, Java ./mvnw verify, React lint + test + build
+```
+
+Use `make test PYTHON=python3.12` if the default `python3` is older than 3.11.
+CI (`.github/workflows/ci.yml`) runs the same three suites on every push.
+
 ## Running the Tests
 
 ```bash
