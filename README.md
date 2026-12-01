@@ -110,6 +110,17 @@ Expected output: **25+ tests passing**, covering:
 - Single order processing (success + failure)
 - Batch processing with mixed results
 
+### Java target (`java_target/`)
+
+Spring Boot 3 on Java 21, built with the committed Maven wrapper. One package per migrated object
+(`inventoryreport`, `vendorlookup`, `ordersync`), each with `model/` and `service/`.
+
+```bash
+cd java_target
+./mvnw verify                 # build + tests
+./mvnw spring-boot:run        # GET http://localhost:8080/api/health -> {"status":"UP"}
+```
+
 ---
 
 ## The Migration Playbook

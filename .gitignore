@@ -8,3 +8,6 @@ build/
 venv/
 .venv/
 
+
+# Java
+java_target/target/
