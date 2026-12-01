@@ -1,0 +1,1055 @@
+{
+  "object": "vendor_lookup",
+  "description": "Z_RFC_VENDOR_LOOKUP: lookup_vendor(request, vendor, purchase_orders)",
+  "cases": [
+    {
+      "id": "found_with_po_history",
+      "description": "vendor found; POs sorted newest first; aggregates over returned items",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "not_found",
+      "description": "vendor master row missing raises vendor_not_found",
+      "input": {
+        "request": {
+          "vendor_number": "0000999999"
+        },
+        "vendor": null,
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "found_minimal_vendor_record",
+      "description": "only vendor_number: optional fields null, name1 '' and currency USD",
+      "input": {
+        "request": {
+          "vendor_number": "0000100002"
+        },
+        "vendor": {
+          "vendor_number": "0000100002"
+        },
+        "purchase_orders": []
+      }
+    },
+    {
+      "id": "found_blocked_and_deleted",
+      "description": "block and deletion flags pass through",
+      "input": {
+        "request": {
+          "vendor_number": "0000100003"
+        },
+        "vendor": {
+          "vendor_number": "0000100003",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "EUR",
+          "is_blocked": true,
+          "is_deleted": true
+        },
+        "purchase_orders": []
+      }
+    },
+    {
+      "id": "found_no_purchase_orders",
+      "description": "no PO rows: zero totals",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": []
+      }
+    },
+    {
+      "id": "date_filter_default_boundary",
+      "description": "default date_from = today - 365 (2025-01-15) is inclusive",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000010",
+            "po_item": "00010",
+            "po_date": "2025-01-14",
+            "material_number": "MAT-010",
+            "short_text": "Item 10",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000010"
+          },
+          {
+            "po_number": "4500000011",
+            "po_item": "00010",
+            "po_date": "2025-01-15",
+            "material_number": "MAT-011",
+            "short_text": "Item 11",
+            "quantity": 2,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000011"
+          },
+          {
+            "po_number": "4500000012",
+            "po_item": "00010",
+            "po_date": "2026-01-15",
+            "material_number": "MAT-012",
+            "short_text": "Item 12",
+            "quantity": 3,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000012"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date_filter_explicit_boundary",
+      "description": "date_from 2025-06-01: same day kept, day before dropped",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "date_from": "2025-06-01"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000020",
+            "po_item": "00010",
+            "po_date": "2025-05-31",
+            "material_number": "MAT-020",
+            "short_text": "Item 20",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000020"
+          },
+          {
+            "po_number": "4500000021",
+            "po_item": "00010",
+            "po_date": "2025-06-01",
+            "material_number": "MAT-021",
+            "short_text": "Item 21",
+            "quantity": 2,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000021"
+          },
+          {
+            "po_number": "4500000022",
+            "po_item": "00010",
+            "po_date": "2025-12-01",
+            "material_number": "MAT-022",
+            "short_text": "Item 22",
+            "quantity": 3,
+            "unit_of_measure": "EA",
+            "net_price": 10,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000022"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date_filter_old_date_from",
+      "description": "explicit date_from before the default window keeps older POs",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "date_from": "2020-01-01"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000030",
+            "po_item": "00010",
+            "po_date": "2021-06-30",
+            "material_number": "MAT-030",
+            "short_text": "Item 30",
+            "quantity": 4,
+            "unit_of_measure": "EA",
+            "net_price": 2.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000030"
+          },
+          {
+            "po_number": "4500000031",
+            "po_item": "00010",
+            "po_date": "2024-02-29",
+            "material_number": "MAT-031",
+            "short_text": "Item 31",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 3,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000031"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date_filter_future_date_from",
+      "description": "date_from after every PO returns none",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "date_from": "2026-06-01"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "max_po_items_cut_off",
+      "description": "max_po_items 3 keeps the 3 newest; aggregates only over kept items",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "max_po_items": 3
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "max_po_items_one",
+      "description": "max_po_items 1",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "max_po_items": 1
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "max_po_items_equals_count",
+      "description": "max_po_items = number of POs",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "max_po_items": 5
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "max_po_items_cut_off_on_tied_dates",
+      "description": "stable order for equal po_date at the cut-off",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "max_po_items": 2
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000040",
+            "po_item": "00010",
+            "po_date": "2025-08-01",
+            "material_number": "MAT-040",
+            "short_text": "Item 40",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 1,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000040"
+          },
+          {
+            "po_number": "4500000041",
+            "po_item": "00010",
+            "po_date": "2025-08-01",
+            "material_number": "MAT-041",
+            "short_text": "Item 41",
+            "quantity": 2,
+            "unit_of_measure": "EA",
+            "net_price": 1,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000041"
+          },
+          {
+            "po_number": "4500000042",
+            "po_item": "00020",
+            "po_date": "2025-08-01",
+            "material_number": "MAT-042",
+            "short_text": "Item 42",
+            "quantity": 3,
+            "unit_of_measure": "EA",
+            "net_price": 1,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000042"
+          },
+          {
+            "po_number": "4500000043",
+            "po_item": "00010",
+            "po_date": "2025-07-01",
+            "material_number": "MAT-043",
+            "short_text": "Item 43",
+            "quantity": 4,
+            "unit_of_measure": "EA",
+            "net_price": 1,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000043"
+          }
+        ]
+      }
+    },
+    {
+      "id": "max_po_items_after_date_filter",
+      "description": "date filter applies before the limit",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "max_po_items": 2,
+          "date_from": "2025-08-01"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500000001",
+            "po_item": "00010",
+            "po_date": "2025-03-01",
+            "material_number": "MAT-001",
+            "short_text": "Item 1",
+            "quantity": 10,
+            "unit_of_measure": "EA",
+            "net_price": 25.5,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000001"
+          },
+          {
+            "po_number": "4500000002",
+            "po_item": "00010",
+            "po_date": "2025-11-20",
+            "material_number": "MAT-002",
+            "short_text": "Item 2",
+            "quantity": 5,
+            "unit_of_measure": "EA",
+            "net_price": 100,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000002"
+          },
+          {
+            "po_number": "4500000003",
+            "po_item": "00020",
+            "po_date": "2025-07-04",
+            "material_number": "MAT-003",
+            "short_text": "Item 3",
+            "quantity": 2.5,
+            "unit_of_measure": "EA",
+            "net_price": 40.25,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000003"
+          },
+          {
+            "po_number": "4500000004",
+            "po_item": "00010",
+            "po_date": "2026-01-02",
+            "material_number": "MAT-004",
+            "short_text": "Item 4",
+            "quantity": 1,
+            "unit_of_measure": "EA",
+            "net_price": 999.99,
+            "currency": "USD",
+            "delivery_completed": false,
+            "purchase_requisition": "1000000004"
+          },
+          {
+            "po_number": "4500000005",
+            "po_item": "00030",
+            "po_date": "2025-09-15",
+            "material_number": "MAT-005",
+            "short_text": "Item 5",
+            "quantity": 100,
+            "unit_of_measure": "EA",
+            "net_price": 0.1,
+            "currency": "USD",
+            "delivery_completed": true,
+            "purchase_requisition": "1000000005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "po_defaults_and_decimals",
+      "description": "missing UoM/currency/optional fields default; decimal products",
+      "input": {
+        "request": {
+          "vendor_number": "0000100001",
+          "company_code": "2000"
+        },
+        "vendor": {
+          "vendor_number": "0000100001",
+          "name1": "Acme Supplies Inc",
+          "name2": "Industrial Division",
+          "street": "100 Main St",
+          "city": "Springfield",
+          "region": "IL",
+          "postal_code": "62701",
+          "country": "US",
+          "phone": "+1-217-555-0100",
+          "fax": "+1-217-555-0101",
+          "email": "orders@acme-supplies.example",
+          "account_group": "0001",
+          "payment_terms": "NT30",
+          "recon_account": "160000",
+          "currency": "USD",
+          "is_blocked": false,
+          "is_deleted": false
+        },
+        "purchase_orders": [
+          {
+            "po_number": "4500077777",
+            "po_item": "00010",
+            "po_date": "2025-12-24",
+            "quantity": 3,
+            "net_price": 0.1
+          },
+          {
+            "po_number": "4500077777",
+            "po_item": "00020",
+            "po_date": "2025-12-24",
+            "quantity": "1.005",
+            "net_price": "19.99",
+            "delivery_completed": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1014 @@
+{
+  "object": "order_sync",
+  "description": "Z_IDOC_ORDER_SYNC: parse_idoc_to_order per message, then process_order_batch",
+  "cases": [
+    {
+      "id": "all_segment_types",
+      "description": "E1EDK01/K03/KA1/P01/P19 plus unknown qualifiers, roles and segment types",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0001",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "IGNORED-NO-ITEM"
+              },
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZEX",
+                "CURCY": "EUR",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "012",
+                "DATUM": "2026-02-01"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "022",
+                "DATUM": "2026-01-10"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "026",
+                "DATUM": "2026-01-12"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "999",
+                "DATUM": "2026-03-01"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "RE",
+                "PARTN": "0000200003"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "RG",
+                "PARTN": "0000200004"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "ZZ",
+                "PARTN": "0000299999"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "001",
+                "IDTNR": "IGNORED-QUALIFIER"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000020",
+                "MENGE": "2.500",
+                "MENEE": "KG",
+                "VPREI": "7.25",
+                "PSTYV": "TANN",
+                "PLANT": "2000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-MAT-77"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000030",
+                "MENGE": 1,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-003"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-MAT-78"
+              },
+              {
+                "segment_type": "E1EDS01",
+                "SUMID": "002",
+                "SUMME": "100.00"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment_defaults",
+      "description": "E1EDK01 and E1EDP01 without optional fields use defaults",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0002",
+            "sender_system": null,
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "MENGE": 3
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-009"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "valid_single_order",
+      "description": "one valid order is created",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0003",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_missing_sold_to",
+      "description": "no AG partner",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0101",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_no_items",
+      "description": "no E1EDP01 segment",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0102",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_missing_sales_org",
+      "description": "empty SALES_ORG",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0103",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_missing_distribution_channel",
+      "description": "DISTR_CHAN absent",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0104",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_missing_division",
+      "description": "empty DIVISION",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0105",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": ""
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_zero_quantity",
+      "description": "MENGE 0",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0106",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 0,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_zero_quantity_with_scale",
+      "description": "MENGE '0.000' keeps its scale in the message",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0107",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": "0.000",
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_negative_quantity",
+      "description": "MENGE -2.5",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0108",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": "-2.5",
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_missing_material",
+      "description": "no E1EDP19 for the item",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0109",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_unknown_material_qualifier",
+      "description": "only an E1EDP19 with qualifier 001",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0110",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "001",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_no_header_segment",
+      "description": "no E1EDK01: every header check fails",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0111",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": -1,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000020",
+                "MENGE": 0,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_every_check",
+      "description": "every validation check fails in one message",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0112",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail_multiple_item_errors",
+      "description": "item errors are reported per item in order",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0113",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 0,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000020",
+                "MENGE": 5,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-1"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000030",
+                "MENGE": "-1",
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed_results",
+      "description": "valid and invalid orders processed independently",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0201",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          },
+          {
+            "message_id": "IDOC-0202",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              }
+            ]
+          },
+          {
+            "message_id": "IDOC-0203",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZRE",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 4,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-9"
+              }
+            ]
+          },
+          {
+            "message_id": "IDOC-0204",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 0,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              }
+            ]
+          },
+          {
+            "message_id": "IDOC-0205",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "IGNORED-NO-ITEM"
+              },
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZEX",
+                "CURCY": "EUR",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "012",
+                "DATUM": "2026-02-01"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "022",
+                "DATUM": "2026-01-10"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "026",
+                "DATUM": "2026-01-12"
+              },
+              {
+                "segment_type": "E1EDK03",
+                "IDDAT": "999",
+                "DATUM": "2026-03-01"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "WE",
+                "PARTN": "0000200002"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "RE",
+                "PARTN": "0000200003"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "RG",
+                "PARTN": "0000200004"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "ZZ",
+                "PARTN": "0000299999"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000010",
+                "MENGE": 10,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-001"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "001",
+                "IDTNR": "IGNORED-QUALIFIER"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000020",
+                "MENGE": "2.500",
+                "MENEE": "KG",
+                "VPREI": "7.25",
+                "PSTYV": "TANN",
+                "PLANT": "2000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-MAT-77"
+              },
+              {
+                "segment_type": "E1EDP01",
+                "POSEX": "000030",
+                "MENGE": 1,
+                "MENEE": "EA",
+                "VPREI": 12.5,
+                "PSTYV": "TAN",
+                "PLANT": "1000"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "002",
+                "IDTNR": "MAT-003"
+              },
+              {
+                "segment_type": "E1EDP19",
+                "QUALF": "003",
+                "IDTNR": "CUST-MAT-78"
+              },
+              {
+                "segment_type": "E1EDS01",
+                "SUMID": "002",
+                "SUMME": "100.00"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_failed_batch",
+      "description": "every message fails",
+      "input": {
+        "messages": [
+          {
+            "message_id": "IDOC-0301",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": []
+          },
+          {
+            "message_id": "IDOC-0302",
+            "sender_system": "EDI_PARTNER_01",
+            "segments": [
+              {
+                "segment_type": "E1EDK01",
+                "BSART": "ZOR",
+                "CURCY": "USD",
+                "SALES_ORG": "1000",
+                "DISTR_CHAN": "10",
+                "DIVISION": "00"
+              },
+              {
+                "segment_type": "E1EDKA1",
+                "PARVW": "AG",
+                "PARTN": "0000200001"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty_batch",
+      "description": "no messages",
+      "input": {
+        "messages": []
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: dev test test-python test-java test-react
+.PHONY: dev test test-python test-java test-react parity
 
 react_frontend/node_modules: react_frontend/package-lock.json
 	cd react_frontend && npm ci
@@ -21,3 +21,10 @@ test-java:
 
 test-react: react_frontend/node_modules
 	cd react_frontend && npm run lint && npm test && npm run build
+
+# Python-vs-Java parity harness: same cases through both stacks, fails on any diff.
+parity:
+	$(PYTHON) -m pip install -q -r requirements.txt
+	$(PYTHON) parity/run_python.py --out parity/out/python
+	cd java_target && ./mvnw -B test -Dtest=ParityHarnessTest -Dparity.out=../parity/out/java
+	$(PYTHON) parity/diff.py --python parity/out/python --java parity/out/java

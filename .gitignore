@@ -11,3 +11,6 @@ venv/
 
 # Java
 java_target/target/
+
+# Parity harness output
+parity/out/

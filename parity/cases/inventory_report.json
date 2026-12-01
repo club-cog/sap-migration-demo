@@ -1,0 +1,1985 @@
+{
+  "object": "inventory_report",
+  "description": "Z_INVENTORY_REPORT: generate_inventory_report(rows, filters)",
+  "cases": [
+    {
+      "id": "threshold_stock_negative",
+      "description": "available < 0 is red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-NEG",
+            "description": "Material M-NEG",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": -5,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_stock_zero",
+      "description": "available = 0 is red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-ZERO",
+            "description": "Material M-ZERO",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_zero_stock_zero_reorder",
+      "description": "available = 0, reorder 0 is red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-ZZ",
+            "description": "Material M-ZZ",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_just_below_reorder",
+      "description": "available 99.99 < reorder 100 is red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-9999",
+            "description": "Material M-9999",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 99.99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_integer_below_reorder",
+      "description": "available 99 < reorder 100 is red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-99",
+            "description": "Material M-99",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_at_reorder",
+      "description": "available = reorder is yellow",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-100",
+            "description": "Material M-100",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 100,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_just_below_1_5x",
+      "description": "available 149.99 < 1.5 x 100 is yellow",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-14999",
+            "description": "Material M-14999",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 149.99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_at_1_5x",
+      "description": "available = 1.5 x reorder is green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-150",
+            "description": "Material M-150",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 150,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_just_above_1_5x",
+      "description": "available 150.01 > 1.5 x reorder is green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-15001",
+            "description": "Material M-15001",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 150.01,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_fractional_reorder_at_1_5x",
+      "description": "1.5 x 33.3 = 49.95 is green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-4995",
+            "description": "Material M-4995",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 49.95,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 33.3,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_fractional_reorder_below_1_5x",
+      "description": "49.94 < 1.5 x 33.3 is yellow",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-4994",
+            "description": "Material M-4994",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 49.94,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 33.3,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_reorder_zero_positive_stock",
+      "description": "reorder 0 skips the reorder checks; pct = 100",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-R0",
+            "description": "Material M-R0",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 5,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "threshold_non_terminating_percentage",
+      "description": "50 / 150 * 100 at 28 significant digits",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-THIRD",
+            "description": "Material M-THIRD",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 50,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 150,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_89_days",
+      "description": "89 days since receipt is not stale",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-S89",
+            "description": "Material M-S89",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-10-18"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_90_days",
+      "description": "exactly stale_days (90) is not stale",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-S90",
+            "description": "Material M-S90",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-10-17"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_91_days",
+      "description": "91 days > 90 downgrades green to yellow",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-S91",
+            "description": "Material M-S91",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-10-16"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_null",
+      "description": "no receipt date stays green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-SNULL",
+            "description": "Material M-SNULL",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_missing_key",
+      "description": "missing last_receipt_date stays green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-SMISS",
+            "description": "Material M-SMISS",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_receipt_future_date",
+      "description": "receipt after today (negative age) stays green",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-SFUT",
+            "description": "Material M-SFUT",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-02-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_does_not_change_red",
+      "description": "stale red stays red",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-SRED",
+            "description": "Material M-SRED",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 50,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2024-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_does_not_change_yellow",
+      "description": "stale yellow stays yellow",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-SYEL",
+            "description": "Material M-SYEL",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2024-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_custom_stale_days_boundary",
+      "description": "stale_days 30: 30 days fresh, 31 days stale",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true,
+          "stale_days": 30
+        },
+        "rows": [
+          {
+            "material_number": "M-C30",
+            "description": "Material M-C30",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-12-16"
+          },
+          {
+            "material_number": "M-C31",
+            "description": "Material M-C31",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 200,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-12-15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "defaults_missing_optional_columns",
+      "description": "missing description/stocks/unit_cost/currency use defaults",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-MIN",
+            "plant": "3000",
+            "available_stock": 500,
+            "reorder_point": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock_totals_and_value",
+      "description": "total = available + inspection + blocked; value = total x unit_cost",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-TOT",
+            "description": "Material M-TOT",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 210.5,
+            "inspection_stock": 12.25,
+            "blocked_stock": 3,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 7.333,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty_input",
+      "description": "no rows",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": []
+      }
+    },
+    {
+      "id": "status_filter_none",
+      "description": "show_critical=False, show_warning=False, show_healthy=False; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": false,
+          "show_warning": false,
+          "show_healthy": false
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_healthy",
+      "description": "show_critical=False, show_warning=False, show_healthy=True; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": false,
+          "show_warning": false,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_warning",
+      "description": "show_critical=False, show_warning=True, show_healthy=False; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": false,
+          "show_warning": true,
+          "show_healthy": false
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_warning_healthy",
+      "description": "show_critical=False, show_warning=True, show_healthy=True; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": false,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_critical",
+      "description": "show_critical=True, show_warning=False, show_healthy=False; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": false,
+          "show_healthy": false
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_critical_healthy",
+      "description": "show_critical=True, show_warning=False, show_healthy=True; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": false,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_critical_warning",
+      "description": "show_critical=True, show_warning=True, show_healthy=False; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": false
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_critical_warning_healthy",
+      "description": "show_critical=True, show_warning=True, show_healthy=True; sorted by status then plant",
+      "input": {
+        "filters": {
+          "show_critical": true,
+          "show_warning": true,
+          "show_healthy": true
+        },
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status_filter_defaults",
+      "description": "empty filters: red and yellow shown, green hidden, stale_days 90",
+      "input": {
+        "filters": {},
+        "rows": [
+          {
+            "material_number": "M-G1",
+            "description": "Material M-G1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R1",
+            "description": "Material M-R1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 10,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y1",
+            "description": "Material M-Y1",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 120,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-G2",
+            "description": "Material M-G2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 900,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 0,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-R2",
+            "description": "Material M-R2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "1000",
+            "storage_location": "0001",
+            "available_stock": 0,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y2",
+            "description": "Material M-Y2",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 400,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2025-01-01"
+          },
+          {
+            "material_number": "M-R3",
+            "description": "Material M-R3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "2000",
+            "storage_location": "0001",
+            "available_stock": 99,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 100,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          },
+          {
+            "material_number": "M-Y3",
+            "description": "Material M-Y3",
+            "material_type": "FERT",
+            "material_group": "001",
+            "plant": "3000",
+            "storage_location": "0001",
+            "available_stock": 70,
+            "inspection_stock": 0,
+            "blocked_stock": 0,
+            "reorder_point": 50,
+            "max_stock_level": 500,
+            "unit_cost": 12.5,
+            "currency": "USD",
+            "last_receipt_date": "2026-01-10"
+          }
+        ]
+      }
+    }
+  ]
+}
