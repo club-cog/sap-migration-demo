@@ -1,0 +1,23 @@
+{
+  "generated_at" : "<generated_at>",
+  "filters_applied" : {
+    "plants" : [ ],
+    "storage_locations" : [ ],
+    "material_groups" : [ ],
+    "material_types" : [ ],
+    "stale_days" : 90,
+    "show_critical" : false,
+    "show_warning" : false,
+    "show_healthy" : false
+  },
+  "total_items" : 0,
+  "summary" : {
+    "critical_count" : 0,
+    "warning_count" : 0,
+    "healthy_count" : 0,
+    "total_stock_value" : "0",
+    "materials_below_reorder" : 0,
+    "stale_materials" : 0
+  },
+  "items" : [ ]
+}

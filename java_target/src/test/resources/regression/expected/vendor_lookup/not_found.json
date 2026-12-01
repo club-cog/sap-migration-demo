@@ -1,0 +1,6 @@
+{
+  "error" : {
+    "message" : "Vendor 0000999999 not found",
+    "type" : "vendor_not_found"
+  }
+}

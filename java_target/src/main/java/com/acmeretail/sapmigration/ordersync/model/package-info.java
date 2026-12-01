@@ -1,4 +1,4 @@
 /**
- * Request/response records (Jakarta validation in place of Pydantic constraints; BigDecimal for money and quantities).
+ * Request/response records (Jakarta Bean Validation constraints; BigDecimal for money and quantities).
  */
 package com.acmeretail.sapmigration.ordersync.model;

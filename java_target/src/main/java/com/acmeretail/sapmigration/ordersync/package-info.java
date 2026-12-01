@@ -1,4 +1,4 @@
 /**
- * Migrated from Z_IDOC_ORDER_SYNC (IDoc processing); Python: python_target/order_sync.
+ * Migrated from Z_IDOC_ORDER_SYNC (IDoc processing).
  */
 package com.acmeretail.sapmigration.ordersync;

@@ -1,0 +1,65 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0113",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "1000",
+      "distribution_channel" : "10",
+      "division" : "00",
+      "sold_to_party" : "0000200001",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ {
+        "role" : "AG",
+        "number" : "0000200001"
+      } ],
+      "items" : [ {
+        "item_number" : "000010",
+        "material_number" : null,
+        "customer_material" : null,
+        "plant" : "1000",
+        "quantity" : "0",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      }, {
+        "item_number" : "000020",
+        "material_number" : null,
+        "customer_material" : "CUST-1",
+        "plant" : "1000",
+        "quantity" : "5",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      }, {
+        "item_number" : "000030",
+        "material_number" : null,
+        "customer_material" : null,
+        "plant" : "1000",
+        "quantity" : "-1",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      } ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 1,
+    "successful" : 0,
+    "failed" : 1,
+    "results" : [ {
+      "message_id" : "IDOC-0113",
+      "status" : "failed",
+      "order_number" : null,
+      "error_messages" : [ "Item 000010: quantity must be positive (got 0)", "Item 000010: material_number or customer_material required", "Item 000030: quantity must be positive (got -1)", "Item 000030: material_number or customer_material required" ]
+    } ]
+  }
+}

@@ -25,8 +25,7 @@ import org.springframework.stereotype.Service;
  * Inventory Report Service — migrated from Z_INVENTORY_REPORT.
  *
  * <p>Original ABAP: custom ALV report reading from MARA/MAKT/MARC/MARD tables.
- * Python: python_target/inventory_report/service.py. Same business logic
- * (stock status calculation, filtering, sorting), returned as a JSON-ready record.
+ * Same business logic as the ABAP report (stock status calculation, filtering, sorting), returned as a JSON-ready record.
  *
  * <p>Migration notes:
  * <ul>

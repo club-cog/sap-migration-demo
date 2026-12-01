@@ -1,0 +1,28 @@
+{
+  "response" : {
+    "vendor" : {
+      "vendor_number" : "0000100002",
+      "name1" : "",
+      "name2" : null,
+      "street" : null,
+      "city" : null,
+      "region" : null,
+      "postal_code" : null,
+      "country" : null,
+      "phone" : null,
+      "fax" : null,
+      "email" : null,
+      "account_group" : null,
+      "payment_terms" : null,
+      "recon_account" : null,
+      "currency" : "USD",
+      "is_blocked" : false,
+      "is_deleted" : false,
+      "total_po_value" : "0",
+      "open_po_count" : 0
+    },
+    "po_history" : [ ],
+    "return_code" : 0,
+    "return_message" : "Vendor 0000100002 retrieved successfully. 0 PO items returned."
+  }
+}

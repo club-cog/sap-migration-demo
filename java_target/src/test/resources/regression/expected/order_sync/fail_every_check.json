@@ -1,0 +1,35 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0112",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "",
+      "distribution_channel" : "",
+      "division" : "",
+      "sold_to_party" : "",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ ],
+      "items" : [ ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 1,
+    "successful" : 0,
+    "failed" : 1,
+    "results" : [ {
+      "message_id" : "IDOC-0112",
+      "status" : "failed",
+      "order_number" : null,
+      "error_messages" : [ "Missing sold-to party (AG partner)", "No order items found", "Missing sales organization", "Missing distribution channel", "Missing division" ]
+    } ]
+  }
+}

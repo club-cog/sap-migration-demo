@@ -1,16 +1,19 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-*.egg-info/
-dist/
-build/
-.env
-venv/
-.venv/
-
-
-# Java
+# Maven
 java_target/target/
 
-# Parity harness output
-parity/out/
+# Node / Vite / Playwright
+node_modules/
+react_frontend/dist/
+*.tsbuildinfo
+react_frontend/test-results/
+react_frontend/playwright-report/
+react_frontend/blob-report/
+react_frontend/playwright/.cache/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+.env

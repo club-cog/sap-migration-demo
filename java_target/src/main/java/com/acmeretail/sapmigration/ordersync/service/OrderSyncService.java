@@ -28,8 +28,6 @@ import org.springframework.stereotype.Service;
  *   <li>IDoc status records (51=error, 53=success) → {@link OrderSyncResult}</li>
  *   <li>LOOP AT idoc_contrl → {@link #processOrderBatch}</li>
  * </ul>
- *
- * <p>Python: {@code python_target/order_sync/service.py}.
  */
 @Service
 public class OrderSyncService {

@@ -1,0 +1,64 @@
+{
+  "response" : {
+    "vendor" : {
+      "vendor_number" : "0000100001",
+      "name1" : "Acme Supplies Inc",
+      "name2" : "Industrial Division",
+      "street" : "100 Main St",
+      "city" : "Springfield",
+      "region" : "IL",
+      "postal_code" : "62701",
+      "country" : "US",
+      "phone" : "+1-217-555-0100",
+      "fax" : "+1-217-555-0101",
+      "email" : "orders@acme-supplies.example",
+      "account_group" : "0001",
+      "payment_terms" : "NT30",
+      "recon_account" : "160000",
+      "currency" : "USD",
+      "is_blocked" : false,
+      "is_deleted" : false,
+      "total_po_value" : "1509.99",
+      "open_po_count" : 1
+    },
+    "po_history" : [ {
+      "po_number" : "4500000004",
+      "po_item" : "00010",
+      "po_date" : "2026-01-02",
+      "material_number" : "MAT-004",
+      "short_text" : "Item 4",
+      "quantity" : "1",
+      "unit_of_measure" : "EA",
+      "net_price" : "999.99",
+      "currency" : "USD",
+      "delivery_completed" : false,
+      "purchase_requisition" : "1000000004"
+    }, {
+      "po_number" : "4500000002",
+      "po_item" : "00010",
+      "po_date" : "2025-11-20",
+      "material_number" : "MAT-002",
+      "short_text" : "Item 2",
+      "quantity" : "5",
+      "unit_of_measure" : "EA",
+      "net_price" : "100",
+      "currency" : "USD",
+      "delivery_completed" : true,
+      "purchase_requisition" : "1000000002"
+    }, {
+      "po_number" : "4500000005",
+      "po_item" : "00030",
+      "po_date" : "2025-09-15",
+      "material_number" : "MAT-005",
+      "short_text" : "Item 5",
+      "quantity" : "100",
+      "unit_of_measure" : "EA",
+      "net_price" : "0.1",
+      "currency" : "USD",
+      "delivery_completed" : true,
+      "purchase_requisition" : "1000000005"
+    } ],
+    "return_code" : 0,
+    "return_message" : "Vendor 0000100001 retrieved successfully. 3 PO items returned."
+  }
+}

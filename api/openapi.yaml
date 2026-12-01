@@ -4,10 +4,8 @@ info:
   version: 1.0.0
   description: >
     REST API contract for the migrated SAP ABAP objects (Z_INVENTORY_REPORT,
-    Z_RFC_VENDOR_LOOKUP, Z_IDOC_ORDER_SYNC). Request and response schemas are
-    derived field-for-field from the Pydantic models in `python_target/*/models.py`
-    using snake_case JSON property names for direct parity comparison between the
-    Python and Java/Spring Boot implementations.
+    Z_RFC_VENDOR_LOOKUP, Z_IDOC_ORDER_SYNC), implemented by the Java/Spring Boot
+    backend in `java_target/`. JSON property names are snake_case.
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -303,7 +301,7 @@ components:
           description: Optional list of field or validation error details
 
     # -------------------------------------------------------------------------
-    # Inventory Report models (python_target/inventory_report/models.py)
+    # Inventory Report models
     # -------------------------------------------------------------------------
     StockStatus:
       type: string
@@ -484,7 +482,7 @@ components:
             $ref: '#/components/schemas/InventoryItem'
 
     # -------------------------------------------------------------------------
-    # Vendor Lookup models (python_target/vendor_lookup/models.py)
+    # Vendor Lookup models
     # -------------------------------------------------------------------------
     VendorDetail:
       type: object
@@ -684,7 +682,7 @@ components:
           type: string
 
     # -------------------------------------------------------------------------
-    # Order Sync models (python_target/order_sync/models.py)
+    # Order Sync models
     # -------------------------------------------------------------------------
     OrderStatus:
       type: string

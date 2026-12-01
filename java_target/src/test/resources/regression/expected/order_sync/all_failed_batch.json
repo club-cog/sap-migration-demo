@@ -1,0 +1,64 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0301",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "",
+      "distribution_channel" : "",
+      "division" : "",
+      "sold_to_party" : "",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ ],
+      "items" : [ ]
+    }
+  }, {
+    "message_id" : "IDOC-0302",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "1000",
+      "distribution_channel" : "10",
+      "division" : "00",
+      "sold_to_party" : "0000200001",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ {
+        "role" : "AG",
+        "number" : "0000200001"
+      } ],
+      "items" : [ ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 2,
+    "successful" : 0,
+    "failed" : 2,
+    "results" : [ {
+      "message_id" : "IDOC-0301",
+      "status" : "failed",
+      "order_number" : null,
+      "error_messages" : [ "Missing sold-to party (AG partner)", "No order items found", "Missing sales organization", "Missing distribution channel", "Missing division" ]
+    }, {
+      "message_id" : "IDOC-0302",
+      "status" : "failed",
+      "order_number" : null,
+      "error_messages" : [ "No order items found" ]
+    } ]
+  }
+}

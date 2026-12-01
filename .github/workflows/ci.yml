@@ -6,19 +6,6 @@ on:
   pull_request:
 
 jobs:
-  python:
-    name: Python tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: pip install -r requirements.txt
-      - run: pytest tests/
-
   java:
     name: Java build
     runs-on: ubuntu-latest
@@ -34,31 +21,6 @@ jobs:
           cache: maven
           cache-dependency-path: java_target/pom.xml
       - run: ./mvnw -B verify
-
-  parity:
-    name: Python vs Java parity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-          cache-dependency-path: java_target/pom.xml
-      - run: pip install -r requirements.txt
-      - name: Run cases against python_target
-        run: python parity/run_python.py --out parity/out/python
-      - name: Run cases against the Java services
-        working-directory: java_target
-        run: ./mvnw -B test -Dtest=ParityHarnessTest -Dparity.out=../parity/out/java
-      - name: Diff outputs (fails on any difference)
-        run: python parity/diff.py --python parity/out/python --java parity/out/java
 
   react:
     name: React build

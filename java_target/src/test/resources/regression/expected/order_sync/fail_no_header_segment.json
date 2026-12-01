@@ -1,0 +1,53 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0111",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "",
+      "distribution_channel" : "",
+      "division" : "",
+      "sold_to_party" : "",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ ],
+      "items" : [ {
+        "item_number" : "000010",
+        "material_number" : null,
+        "customer_material" : null,
+        "plant" : "1000",
+        "quantity" : "-1",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      }, {
+        "item_number" : "000020",
+        "material_number" : null,
+        "customer_material" : null,
+        "plant" : "1000",
+        "quantity" : "0",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      } ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 1,
+    "successful" : 0,
+    "failed" : 1,
+    "results" : [ {
+      "message_id" : "IDOC-0111",
+      "status" : "failed",
+      "order_number" : null,
+      "error_messages" : [ "Missing sold-to party (AG partner)", "Missing sales organization", "Missing distribution channel", "Missing division", "Item 000010: quantity must be positive (got -1)", "Item 000010: material_number or customer_material required", "Item 000020: quantity must be positive (got 0)", "Item 000020: material_number or customer_material required" ]
+    } ]
+  }
+}

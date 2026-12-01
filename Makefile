@@ -1,6 +1,4 @@
-PYTHON ?= python3
-
-.PHONY: dev backend test test-python test-java test-react e2e parity
+.PHONY: dev backend test test-java test-react e2e regression
 
 react_frontend/node_modules: react_frontend/package-lock.json
 	cd react_frontend && npm ci
@@ -14,11 +12,7 @@ dev: react_frontend/node_modules
 backend:
 	cd java_target && ./mvnw -B spring-boot:run
 
-test: test-python test-java test-react
-
-test-python:
-	$(PYTHON) -m pip install -q -r requirements.txt
-	$(PYTHON) -m pytest tests/
+test: test-java test-react
 
 test-java:
 	cd java_target && ./mvnw -B verify
@@ -30,9 +24,6 @@ test-react: react_frontend/node_modules
 e2e: react_frontend/node_modules
 	cd react_frontend && npx playwright test
 
-# Python-vs-Java parity harness: same cases through both stacks, fails on any diff.
-parity:
-	$(PYTHON) -m pip install -q -r requirements.txt
-	$(PYTHON) parity/run_python.py --out parity/out/python
-	cd java_target && ./mvnw -B test -Dtest=ParityHarnessTest -Dparity.out=../parity/out/java
-	$(PYTHON) parity/diff.py --python parity/out/python --java parity/out/java
+# Recorded regression cases only (also part of test-java); fails on any difference from the expected output.
+regression:
+	cd java_target && ./mvnw -B test -Dtest=RegressionCasesTest

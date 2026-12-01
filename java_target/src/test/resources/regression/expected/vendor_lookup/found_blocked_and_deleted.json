@@ -1,0 +1,28 @@
+{
+  "response" : {
+    "vendor" : {
+      "vendor_number" : "0000100003",
+      "name1" : "Acme Supplies Inc",
+      "name2" : "Industrial Division",
+      "street" : "100 Main St",
+      "city" : "Springfield",
+      "region" : "IL",
+      "postal_code" : "62701",
+      "country" : "US",
+      "phone" : "+1-217-555-0100",
+      "fax" : "+1-217-555-0101",
+      "email" : "orders@acme-supplies.example",
+      "account_group" : "0001",
+      "payment_terms" : "NT30",
+      "recon_account" : "160000",
+      "currency" : "EUR",
+      "is_blocked" : true,
+      "is_deleted" : true,
+      "total_po_value" : "0",
+      "open_po_count" : 0
+    },
+    "po_history" : [ ],
+    "return_code" : 0,
+    "return_message" : "Vendor 0000100003 retrieved successfully. 0 PO items returned."
+  }
+}

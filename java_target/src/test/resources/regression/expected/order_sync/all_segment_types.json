@@ -1,0 +1,74 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0001",
+    "message_type" : "ORDERS",
+    "sender_system" : "EDI_PARTNER_01",
+    "order" : {
+      "document_type" : "ZEX",
+      "sales_org" : "1000",
+      "distribution_channel" : "10",
+      "division" : "00",
+      "sold_to_party" : "0000200001",
+      "ship_to_party" : "0000200002",
+      "customer_po_number" : null,
+      "customer_po_date" : "2026-01-10",
+      "requested_delivery_date" : "2026-02-01",
+      "pricing_date" : "2026-01-12",
+      "currency" : "EUR",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ {
+        "role" : "AG",
+        "number" : "0000200001"
+      }, {
+        "role" : "WE",
+        "number" : "0000200002"
+      }, {
+        "role" : "RE",
+        "number" : "0000200003"
+      }, {
+        "role" : "RG",
+        "number" : "0000200004"
+      } ],
+      "items" : [ {
+        "item_number" : "000010",
+        "material_number" : "MAT-001",
+        "customer_material" : null,
+        "plant" : "1000",
+        "quantity" : "10",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      }, {
+        "item_number" : "000020",
+        "material_number" : null,
+        "customer_material" : "CUST-MAT-77",
+        "plant" : "2000",
+        "quantity" : "2.5",
+        "unit_of_measure" : "KG",
+        "net_price" : "7.25",
+        "item_category" : "TANN"
+      }, {
+        "item_number" : "000030",
+        "material_number" : "MAT-003",
+        "customer_material" : "CUST-MAT-78",
+        "plant" : "1000",
+        "quantity" : "1",
+        "unit_of_measure" : "EA",
+        "net_price" : "12.5",
+        "item_category" : "TAN"
+      } ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 1,
+    "successful" : 1,
+    "failed" : 0,
+    "results" : [ {
+      "message_id" : "IDOC-0001",
+      "status" : "created",
+      "order_number" : "<order_number:10 digits>",
+      "error_messages" : [ ]
+    } ]
+  }
+}

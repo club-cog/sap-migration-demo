@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Port of tests/test_inventory_report.py: functional equivalence between the ABAP
- * Z_INVENTORY_REPORT and the migrated implementation. Each test maps one-for-one to a Python
- * test (see {@link DisplayName}) with comments referencing the original ABAP code.
+ * Functional equivalence between the ABAP Z_INVENTORY_REPORT and the migrated implementation,
+ * ported from the original Python suite (test names kept in {@link DisplayName}), with comments
+ * referencing the original ABAP code.
  */
 class InventoryReportServiceTest {
 

@@ -15,7 +15,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
- * Vendor Lookup Service — migrated from Z_RFC_VENDOR_LOOKUP (Python: python_target/vendor_lookup/service.py).
+ * Vendor Lookup Service — migrated from Z_RFC_VENDOR_LOOKUP.
  */
 @Service
 public class VendorLookupService {

@@ -1,0 +1,47 @@
+{
+  "messages" : [ {
+    "message_id" : "IDOC-0002",
+    "message_type" : "ORDERS",
+    "sender_system" : null,
+    "order" : {
+      "document_type" : "ZOR",
+      "sales_org" : "1000",
+      "distribution_channel" : "10",
+      "division" : "00",
+      "sold_to_party" : "0000200001",
+      "ship_to_party" : null,
+      "customer_po_number" : null,
+      "customer_po_date" : null,
+      "requested_delivery_date" : null,
+      "pricing_date" : null,
+      "currency" : "USD",
+      "incoterms1" : null,
+      "incoterms2" : null,
+      "partners" : [ {
+        "role" : "AG",
+        "number" : "0000200001"
+      } ],
+      "items" : [ {
+        "item_number" : "000010",
+        "material_number" : "MAT-009",
+        "customer_material" : null,
+        "plant" : null,
+        "quantity" : "3",
+        "unit_of_measure" : "EA",
+        "net_price" : "0",
+        "item_category" : null
+      } ]
+    }
+  } ],
+  "batch" : {
+    "total_processed" : 1,
+    "successful" : 1,
+    "failed" : 0,
+    "results" : [ {
+      "message_id" : "IDOC-0002",
+      "status" : "created",
+      "order_number" : "<order_number:10 digits>",
+      "error_messages" : [ ]
+    } ]
+  }
+}
