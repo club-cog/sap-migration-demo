@@ -1,0 +1,62 @@
+[
+  {
+    "vendor_number": "0000001000",
+    "company_code": "1000",
+    "po_number": "4500001234",
+    "po_item": "00010",
+    "po_date": "2026-11-01",
+    "material_number": "MAT-001",
+    "short_text": "Widget A - Standard",
+    "quantity": 100,
+    "unit_of_measure": "EA",
+    "net_price": 25.50,
+    "currency": "USD",
+    "delivery_completed": false,
+    "purchase_requisition": "1000001234"
+  },
+  {
+    "vendor_number": "0000001000",
+    "company_code": "1000",
+    "po_number": "4500001234",
+    "po_item": "00020",
+    "po_date": "2026-11-01",
+    "material_number": "MAT-002",
+    "short_text": "Widget B - Premium",
+    "quantity": 50,
+    "unit_of_measure": "EA",
+    "net_price": 42.00,
+    "currency": "USD",
+    "delivery_completed": true,
+    "purchase_requisition": "1000001234"
+  },
+  {
+    "vendor_number": "0000001000",
+    "company_code": "1000",
+    "po_number": "4500001100",
+    "po_item": "00010",
+    "po_date": "2026-09-02",
+    "material_number": "MAT-003",
+    "short_text": "Gizmo C - Bulk",
+    "quantity": 500,
+    "unit_of_measure": "KG",
+    "net_price": 8.75,
+    "currency": "USD",
+    "delivery_completed": true,
+    "purchase_requisition": null
+  },
+  {
+    "vendor_number": "0000002000",
+    "company_code": "1000",
+    "po_number": "4500001300",
+    "po_item": "00010",
+    "po_date": "2026-10-15",
+    "material_number": "MAT-004",
+    "short_text": "Gizmo D - Standard",
+    "quantity": 200,
+    "unit_of_measure": "EA",
+    "net_price": 18.50,
+    "currency": "USD",
+    "delivery_completed": false,
+    "purchase_requisition": "1000001400"
+  }
+]

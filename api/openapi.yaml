@@ -1,0 +1,923 @@
+openapi: 3.0.3
+info:
+  title: SAP Legacy Migration Demo API
+  version: 1.0.0
+  description: >
+    REST API contract for the migrated SAP ABAP objects (Z_INVENTORY_REPORT,
+    Z_RFC_VENDOR_LOOKUP, Z_IDOC_ORDER_SYNC). Request and response schemas are
+    derived field-for-field from the Pydantic models in `python_target/*/models.py`
+    using snake_case JSON property names for direct parity comparison between the
+    Python and Java/Spring Boot implementations.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: /
+    description: API server (local Spring Boot on port 8080)
+security:
+  - {}
+  - bearerAuth: []
+
+tags:
+  - name: Health
+    description: Service health check
+  - name: Inventory Report
+    description: Migrated from Z_INVENTORY_REPORT (ABAP ALV Report)
+  - name: Vendor Lookup
+    description: Migrated from Z_RFC_VENDOR_LOOKUP (RFC Function Module)
+  - name: Order Sync
+    description: Migrated from Z_IDOC_ORDER_SYNC (IDoc ORDERS05 Processing)
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Health check
+      description: Returns service liveness status.
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: UP
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/inventory-report:
+    get:
+      tags: [Inventory Report]
+      operationId: getInventoryReport
+      summary: Generate inventory report
+      description: >
+        Replaces the ABAP selection screen and ALV grid output of Z_INVENTORY_REPORT.
+        Computes traffic-light stock status (critical/warning/healthy), filters by
+        selection criteria and status checkboxes, sorts by status then plant, and
+        returns line items with an aggregated summary.
+      parameters:
+        - name: plants
+          in: query
+          description: Plant codes (ABAP s_werks). Repeat parameter or pass comma-separated values.
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+            default: []
+        - name: storage_locations
+          in: query
+          description: Storage location codes (ABAP s_lgort).
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+            default: []
+        - name: material_groups
+          in: query
+          description: Material group codes (ABAP s_matkl).
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+            default: []
+        - name: material_types
+          in: query
+          description: Material type codes (ABAP s_mtart).
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+            default: []
+        - name: stale_days
+          in: query
+          description: Days since last receipt to flag as stale (ABAP p_stale).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 90
+        - name: show_critical
+          in: query
+          description: Include red/critical status items (ABAP p_red).
+          required: false
+          schema:
+            type: boolean
+            default: true
+        - name: show_warning
+          in: query
+          description: Include yellow/warning status items (ABAP p_yellow).
+          required: false
+          schema:
+            type: boolean
+            default: true
+        - name: show_healthy
+          in: query
+          description: Include green/healthy status items (ABAP p_green).
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Inventory report generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReportResponse'
+        '400':
+          description: Invalid filter parameters (e.g., stale_days < 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/vendors/lookup:
+    post:
+      tags: [Vendor Lookup]
+      operationId: lookupVendor
+      summary: Look up vendor master data and purchase order history
+      description: >
+        Replaces RFC function module Z_RFC_VENDOR_LOOKUP. Queries vendor master data
+        (LFA1/LFB1/ADR6) and purchase order history (EKKO/EKPO), filters by date_from,
+        sorts descending by po_date, limits to max_po_items, and aggregates total_po_value
+        and open_po_count.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorLookupRequest'
+            example:
+              vendor_number: "0000001000"
+              company_code: "1000"
+              max_po_items: 50
+              date_from: "2025-01-01"
+      responses:
+        '200':
+          description: Vendor retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorLookupResponse'
+        '400':
+          description: Invalid lookup request (e.g., max_po_items out of range 1..500)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Authorization failed for requested company code (ABAP RAISE authorization_failed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                return_code: 2
+                return_message: "Authorization failed for company code 9999"
+        '404':
+          description: Vendor not found (ABAP RAISE vendor_not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                return_code: 1
+                return_message: "Vendor 9999999999 not found"
+
+  /api/orders/sync:
+    post:
+      tags: [Order Sync]
+      operationId: syncOrders
+      summary: Process a batch of inbound order messages
+      description: >
+        Replaces the outer LOOP AT idoc_contrl in Z_IDOC_ORDER_SYNC. Validates each
+        InboundOrderMessage independently, creates a sales order (replacing
+        BAPI_SALESORDER_CREATEFROMDAT2) for valid orders, and returns per-order
+        results plus batch totals (replacing BDIDOCSTAT).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/InboundOrderMessage'
+      responses:
+        '200':
+          description: Batch processed (individual orders may have status created or failed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSyncBatchResult'
+        '400':
+          description: Malformed request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/idocs/parse:
+    post:
+      tags: [Order Sync]
+      operationId: parseIdocSegments
+      summary: Parse raw ORDERS05 IDoc segments into an OrderHeader
+      description: >
+        Replaces segment-by-segment IDoc parsing (E1EDK01, E1EDK03, E1EDKA1,
+        E1EDP01, E1EDP19) from Z_IDOC_ORDER_SYNC and returns a structured OrderHeader.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/IdocSegment'
+      responses:
+        '200':
+          description: IDoc segments parsed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderHeader'
+        '400':
+          description: Malformed IDoc segment payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Optional JWT bearer token (replaces SAP AUTHORITY-CHECK in production)
+
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          description: Health status indicator
+          example: UP
+
+    ErrorResponse:
+      type: object
+      required:
+        - return_code
+        - return_message
+      properties:
+        return_code:
+          type: integer
+          description: Status code aligned with ABAP/RFC conventions (1=not found, 2=auth error, 4=validation/bad request)
+        return_message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Optional list of field or validation error details
+
+    # -------------------------------------------------------------------------
+    # Inventory Report models (python_target/inventory_report/models.py)
+    # -------------------------------------------------------------------------
+    StockStatus:
+      type: string
+      description: >
+        Traffic-light stock status indicator. Maps to ABAP stock_status field:
+        '1' (red) -> critical, '2' (yellow) -> warning, '3' (green) -> healthy.
+      enum:
+        - critical
+        - warning
+        - healthy
+
+    InventoryFilters:
+      type: object
+      description: Selection screen parameters — maps to ABAP selection screen block b01/b02.
+      properties:
+        plants:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Plant codes (s_werks)
+        storage_locations:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Storage location codes (s_lgort)
+        material_groups:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Material group codes (s_matkl)
+        material_types:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Material type codes (s_mtart)
+        stale_days:
+          type: integer
+          minimum: 1
+          default: 90
+          description: Days since last receipt to flag as stale (p_stale)
+        show_critical:
+          type: boolean
+          default: true
+          description: Include red status (p_red)
+        show_warning:
+          type: boolean
+          default: true
+          description: Include yellow status (p_yellow)
+        show_healthy:
+          type: boolean
+          default: false
+          description: Include green status (p_green)
+
+    InventoryItem:
+      type: object
+      description: Single inventory line item — maps to ABAP ty_inventory structure.
+      required:
+        - material_number
+        - description
+        - material_type
+        - material_group
+        - plant
+        - storage_location
+        - available_stock
+        - total_stock
+        - reorder_point
+        - stock_status
+        - stock_percentage
+        - stock_value
+      properties:
+        material_number:
+          type: string
+          description: Material number (MATNR)
+        description:
+          type: string
+          description: Material description (MAKTX)
+        material_type:
+          type: string
+          description: Material type (MTART)
+        material_group:
+          type: string
+          description: Material group (MATKL)
+        plant:
+          type: string
+          description: Plant code (WERKS)
+        storage_location:
+          type: string
+          description: Storage location (LGORT)
+        available_stock:
+          type: number
+          description: Unrestricted stock (LABST)
+        inspection_stock:
+          type: number
+          default: 0
+          description: Quality inspection stock (INSME)
+        blocked_stock:
+          type: number
+          default: 0
+          description: Blocked stock (SPEME)
+        total_stock:
+          type: number
+          description: Sum of all stock categories
+        reorder_point:
+          type: number
+          description: Reorder point (MINBE)
+        max_stock_level:
+          type: number
+          default: 0
+          description: Maximum stock level (MABST)
+        stock_status:
+          $ref: '#/components/schemas/StockStatus'
+        stock_percentage:
+          type: number
+          description: Stock level as % of reorder point
+        last_receipt_date:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          description: Last goods receipt date
+        currency:
+          type: string
+          default: USD
+          description: Currency code
+        stock_value:
+          type: number
+          description: Estimated stock value
+
+    InventoryReportSummary:
+      type: object
+      description: Aggregated summary — additional value vs. the flat ALV grid.
+      properties:
+        critical_count:
+          type: integer
+          default: 0
+        warning_count:
+          type: integer
+          default: 0
+        healthy_count:
+          type: integer
+          default: 0
+        total_stock_value:
+          type: number
+          default: 0
+        materials_below_reorder:
+          type: integer
+          default: 0
+        stale_materials:
+          type: integer
+          default: 0
+
+    InventoryReportResponse:
+      type: object
+      description: Full report response — replaces ALV grid output.
+      required:
+        - generated_at
+        - filters_applied
+        - total_items
+        - summary
+        - items
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        filters_applied:
+          $ref: '#/components/schemas/InventoryFilters'
+        total_items:
+          type: integer
+        summary:
+          $ref: '#/components/schemas/InventoryReportSummary'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryItem'
+
+    # -------------------------------------------------------------------------
+    # Vendor Lookup models (python_target/vendor_lookup/models.py)
+    # -------------------------------------------------------------------------
+    VendorDetail:
+      type: object
+      description: >
+        Vendor master data — maps to ABAP ty_vendor_detail structure.
+        Combines data from LFA1 (general), LFB1 (company code), ADR6 (email).
+      required:
+        - vendor_number
+        - name1
+      properties:
+        vendor_number:
+          type: string
+          description: Vendor account number (LIFNR)
+        name1:
+          type: string
+          description: Name line 1 (NAME1)
+        name2:
+          type: string
+          nullable: true
+          default: null
+          description: Name line 2 (NAME2)
+        street:
+          type: string
+          nullable: true
+          default: null
+          description: Street address (STRAS)
+        city:
+          type: string
+          nullable: true
+          default: null
+          description: City (ORT01)
+        region:
+          type: string
+          nullable: true
+          default: null
+          description: Region/state (REGIO)
+        postal_code:
+          type: string
+          nullable: true
+          default: null
+          description: Postal code (PSTLZ)
+        country:
+          type: string
+          nullable: true
+          default: null
+          description: Country key (LAND1)
+        phone:
+          type: string
+          nullable: true
+          default: null
+          description: Telephone (TELF1)
+        fax:
+          type: string
+          nullable: true
+          default: null
+          description: Fax number (TELFX)
+        email:
+          type: string
+          nullable: true
+          default: null
+          description: Email address (ADR6-SMTP_ADDR)
+        account_group:
+          type: string
+          nullable: true
+          default: null
+          description: Vendor account group (KTOKK)
+        payment_terms:
+          type: string
+          nullable: true
+          default: null
+          description: Payment terms key (ZTERM)
+        recon_account:
+          type: string
+          nullable: true
+          default: null
+          description: Reconciliation account (AKONT)
+        currency:
+          type: string
+          default: USD
+          description: Currency (WAERS)
+        is_blocked:
+          type: boolean
+          default: false
+          description: Central block flag (SPERR)
+        is_deleted:
+          type: boolean
+          default: false
+          description: Deletion flag (LOEVM)
+        total_po_value:
+          type: number
+          default: 0
+          description: Sum of PO line values
+        open_po_count:
+          type: integer
+          default: 0
+          description: Count of open (not delivered) PO items
+
+    PurchaseOrderItem:
+      type: object
+      description: Purchase order line item — maps to ABAP ty_po_history structure.
+      required:
+        - po_number
+        - po_item
+        - po_date
+        - quantity
+        - unit_of_measure
+        - net_price
+      properties:
+        po_number:
+          type: string
+          description: Purchase order number (EBELN)
+        po_item:
+          type: string
+          description: PO item number (EBELP)
+        po_date:
+          type: string
+          format: date
+          description: PO document date (BEDAT)
+        material_number:
+          type: string
+          nullable: true
+          default: null
+          description: Material number (MATNR)
+        short_text:
+          type: string
+          nullable: true
+          default: null
+          description: Item short text (TXZ01)
+        quantity:
+          type: number
+          description: Order quantity (MENGE)
+        unit_of_measure:
+          type: string
+          description: Unit of measure (MEINS)
+        net_price:
+          type: number
+          description: Net price per unit (NETPR)
+        currency:
+          type: string
+          default: USD
+          description: PO currency (WAERS)
+        delivery_completed:
+          type: boolean
+          default: false
+          description: Delivery completed flag (ELIKZ)
+        purchase_requisition:
+          type: string
+          nullable: true
+          default: null
+          description: Purchase requisition number (BANFN)
+
+    VendorLookupRequest:
+      type: object
+      description: Input parameters — maps to ABAP function module IMPORTING parameters.
+      required:
+        - vendor_number
+      properties:
+        vendor_number:
+          type: string
+          description: Vendor number (IV_LIFNR)
+        company_code:
+          type: string
+          default: "1000"
+          description: Company code (IV_BUKRS)
+        max_po_items:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 50
+          description: Max PO items to return (IV_MAX_POS)
+        date_from:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          description: PO date range start; defaults to 12 months ago (IV_DATE_FROM)
+
+    VendorLookupResponse:
+      type: object
+      description: Output — maps to ABAP function module EXPORTING parameters.
+      required:
+        - vendor
+        - po_history
+        - return_code
+        - return_message
+      properties:
+        vendor:
+          $ref: '#/components/schemas/VendorDetail'
+        po_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderItem'
+        return_code:
+          type: integer
+          description: 0=OK, 1=not found, 2=auth error
+        return_message:
+          type: string
+
+    # -------------------------------------------------------------------------
+    # Order Sync models (python_target/order_sync/models.py)
+    # -------------------------------------------------------------------------
+    OrderStatus:
+      type: string
+      description: Processing result for each order.
+      enum:
+        - created
+        - failed
+        - validated
+
+    PartnerRole:
+      type: string
+      description: >
+        SAP partner function codes — maps to ABAP E1EDKA1-PARVW values
+        (AG=Sold-to, WE=Ship-to, RE=Bill-to, RG=Payer).
+      enum:
+        - AG
+        - WE
+        - RE
+        - RG
+
+    OrderPartner:
+      type: object
+      description: Partner in the order — maps to BAPIPARNR / E1EDKA1 segment.
+      required:
+        - role
+        - number
+      properties:
+        role:
+          $ref: '#/components/schemas/PartnerRole'
+        number:
+          type: string
+          description: Partner number (PARTN)
+
+    OrderItem:
+      type: object
+      description: Order line item — maps to E1EDP01 + E1EDP19 segments / BAPISDITM.
+      required:
+        - item_number
+        - quantity
+      properties:
+        item_number:
+          type: string
+          description: Item number (POSEX)
+        material_number:
+          type: string
+          nullable: true
+          default: null
+          description: SAP material number from E1EDP19 qualifier 002
+        customer_material:
+          type: string
+          nullable: true
+          default: null
+          description: Customer material number from E1EDP19 qualifier 003
+        plant:
+          type: string
+          nullable: true
+          default: null
+          description: Delivering plant
+        quantity:
+          type: number
+          description: Order quantity (MENGE)
+        unit_of_measure:
+          type: string
+          default: EA
+          description: Unit of measure (MENEE)
+        net_price:
+          type: number
+          default: 0
+          description: Net price (VPREI)
+        item_category:
+          type: string
+          nullable: true
+          default: null
+          description: Item category (PSTYV)
+
+    OrderHeader:
+      type: object
+      description: >
+        Order header — maps to E1EDK01 + E1EDK03 + E1EDKA1 segments, replacing
+        ABAP ty_order_header.
+      required:
+        - sales_org
+        - distribution_channel
+        - division
+        - sold_to_party
+      properties:
+        document_type:
+          type: string
+          default: ZOR
+          description: Sales document type (BSART/AUART)
+        sales_org:
+          type: string
+          description: Sales organization
+        distribution_channel:
+          type: string
+          description: Distribution channel
+        division:
+          type: string
+          description: Division
+        sold_to_party:
+          type: string
+          description: Sold-to customer number
+        ship_to_party:
+          type: string
+          nullable: true
+          default: null
+          description: Ship-to customer number
+        customer_po_number:
+          type: string
+          nullable: true
+          default: null
+          description: Customer PO reference (BSTKD)
+        customer_po_date:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          description: Customer PO date
+        requested_delivery_date:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          description: Requested delivery date
+        pricing_date:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          description: Pricing date
+        currency:
+          type: string
+          default: USD
+          description: Document currency (CURCY)
+        incoterms1:
+          type: string
+          nullable: true
+          default: null
+          description: Incoterms part 1 (e.g., FOB)
+        incoterms2:
+          type: string
+          nullable: true
+          default: null
+          description: Incoterms part 2 (location)
+        partners:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderPartner'
+          default: []
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          default: []
+
+    InboundOrderMessage:
+      type: object
+      description: Top-level inbound message — replaces the IDoc control (EDIDC) + data (EDIDD) structure.
+      required:
+        - message_id
+        - order
+      properties:
+        message_id:
+          type: string
+          description: Unique message ID (replaces IDoc DOCNUM)
+        message_type:
+          type: string
+          default: ORDERS
+          description: Message type (replaces MESTYP)
+        sender_system:
+          type: string
+          nullable: true
+          default: null
+          description: Sending system identifier
+        order:
+          $ref: '#/components/schemas/OrderHeader'
+
+    OrderSyncResult:
+      type: object
+      description: Processing result for a single order — replaces IDoc status record.
+      required:
+        - message_id
+        - status
+      properties:
+        message_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        order_number:
+          type: string
+          nullable: true
+          default: null
+          description: Created sales order number (VBELN)
+        error_messages:
+          type: array
+          items:
+            type: string
+          default: []
+
+    OrderSyncBatchResult:
+      type: object
+      description: Batch result — replaces the IDoc status table (BDIDOCSTAT).
+      required:
+        - total_processed
+        - successful
+        - failed
+        - results
+      properties:
+        total_processed:
+          type: integer
+        successful:
+          type: integer
+        failed:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSyncResult'
+
+    IdocSegment:
+      type: object
+      description: >
+        Raw ORDERS05 IDoc segment row (simulating EDIDD). Known segment types:
+        E1EDK01 (BSART, CURCY, SALES_ORG, DISTR_CHAN, DIVISION),
+        E1EDK03 (IDDAT, DATUM),
+        E1EDKA1 (PARVW, PARTN),
+        E1EDP01 (POSEX, MENGE, MENEE, VPREI, PSTYV, PLANT),
+        E1EDP19 (QUALF, IDTNR).
+      required:
+        - segment_type
+      properties:
+        segment_type:
+          type: string
+          description: IDoc segment type (SEGNAM)
+          example: E1EDK01
+      additionalProperties: true

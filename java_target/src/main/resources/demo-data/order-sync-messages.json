@@ -1,0 +1,76 @@
+[
+  {
+    "message_id": "MSG-001",
+    "message_type": "ORDERS",
+    "sender_system": "EDI-GATEWAY",
+    "order": {
+      "document_type": "ZOR",
+      "sales_org": "1000",
+      "distribution_channel": "10",
+      "division": "00",
+      "sold_to_party": "CUST-001",
+      "ship_to_party": "CUST-001",
+      "customer_po_number": "PO-2024-5678",
+      "customer_po_date": "2024-06-15",
+      "requested_delivery_date": "2024-07-01",
+      "pricing_date": null,
+      "currency": "USD",
+      "incoterms1": null,
+      "incoterms2": null,
+      "partners": [
+        {
+          "role": "AG",
+          "number": "CUST-001"
+        },
+        {
+          "role": "WE",
+          "number": "CUST-001"
+        }
+      ],
+      "items": [
+        {
+          "item_number": "000010",
+          "material_number": "MAT-001",
+          "customer_material": null,
+          "plant": "1000",
+          "quantity": 100,
+          "unit_of_measure": "EA",
+          "net_price": 25.50,
+          "item_category": null
+        },
+        {
+          "item_number": "000020",
+          "material_number": "MAT-002",
+          "customer_material": "CUST-MAT-002",
+          "plant": "1000",
+          "quantity": 50,
+          "unit_of_measure": "EA",
+          "net_price": 42.00,
+          "item_category": null
+        }
+      ]
+    }
+  },
+  {
+    "message_id": "MSG-002",
+    "message_type": "ORDERS",
+    "sender_system": "EDI-GATEWAY",
+    "order": {
+      "document_type": "ZOR",
+      "sales_org": "1000",
+      "distribution_channel": "10",
+      "division": "00",
+      "sold_to_party": "",
+      "ship_to_party": null,
+      "customer_po_number": "PO-2024-INVALID",
+      "customer_po_date": null,
+      "requested_delivery_date": null,
+      "pricing_date": null,
+      "currency": "USD",
+      "incoterms1": null,
+      "incoterms2": null,
+      "partners": [],
+      "items": []
+    }
+  }
+]

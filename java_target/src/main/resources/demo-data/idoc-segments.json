@@ -1,0 +1,59 @@
+[
+  {
+    "segment_type": "E1EDK01",
+    "BSART": "ZOR",
+    "CURCY": "USD",
+    "SALES_ORG": "1000",
+    "DISTR_CHAN": "10",
+    "DIVISION": "00"
+  },
+  {
+    "segment_type": "E1EDK03",
+    "IDDAT": "012",
+    "DATUM": "2024-07-01"
+  },
+  {
+    "segment_type": "E1EDK03",
+    "IDDAT": "022",
+    "DATUM": "2024-06-15"
+  },
+  {
+    "segment_type": "E1EDKA1",
+    "PARVW": "AG",
+    "PARTN": "CUST-001"
+  },
+  {
+    "segment_type": "E1EDKA1",
+    "PARVW": "WE",
+    "PARTN": "CUST-002"
+  },
+  {
+    "segment_type": "E1EDP01",
+    "POSEX": "000010",
+    "MENGE": 100,
+    "MENEE": "EA",
+    "VPREI": 25.50
+  },
+  {
+    "segment_type": "E1EDP19",
+    "QUALF": "002",
+    "IDTNR": "MAT-001"
+  },
+  {
+    "segment_type": "E1EDP19",
+    "QUALF": "003",
+    "IDTNR": "CUST-MAT-A"
+  },
+  {
+    "segment_type": "E1EDP01",
+    "POSEX": "000020",
+    "MENGE": 50,
+    "MENEE": "EA",
+    "VPREI": 42.00
+  },
+  {
+    "segment_type": "E1EDP19",
+    "QUALF": "002",
+    "IDTNR": "MAT-002"
+  }
+]
