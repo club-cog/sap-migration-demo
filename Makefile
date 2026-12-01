@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: dev test test-python test-java test-react parity
+.PHONY: dev backend test test-python test-java test-react e2e parity
 
 react_frontend/node_modules: react_frontend/package-lock.json
 	cd react_frontend && npm ci
@@ -9,6 +9,10 @@ react_frontend/node_modules: react_frontend/package-lock.json
 # Java backend on :8080 and Vite dev server on :5173 (proxies /api); Ctrl-C stops both.
 dev: react_frontend/node_modules
 	./scripts/dev.sh
+
+# Java backend only, on :8080 (used by the Playwright e2e suite).
+backend:
+	cd java_target && ./mvnw -B spring-boot:run
 
 test: test-python test-java test-react
 
@@ -21,6 +25,10 @@ test-java:
 
 test-react: react_frontend/node_modules
 	cd react_frontend && npm run lint && npm test && npm run build
+
+# Playwright e2e against the real Java backend and the built frontend (both started by Playwright).
+e2e: react_frontend/node_modules
+	cd react_frontend && npx playwright test
 
 # Python-vs-Java parity harness: same cases through both stacks, fails on any diff.
 parity:
