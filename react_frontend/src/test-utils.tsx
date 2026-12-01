@@ -5,7 +5,13 @@ import AppProviders from './AppProviders';
 import AppRoutes from './routes';
 
 function LocationProbe() {
-  return <output data-testid="location">{useLocation().pathname}</output>;
+  const { pathname, search } = useLocation();
+  return (
+    <>
+      <output data-testid="location">{pathname}</output>
+      <output data-testid="location-search">{search}</output>
+    </>
+  );
 }
 
 export function renderRoute(path: string) {

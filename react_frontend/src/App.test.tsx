@@ -1,11 +1,17 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { inventoryReport } from './pages/inventory/testData';
 import { jsonResponse, renderRoute } from './test-utils';
 
 describe('App shell', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ status: 'UP' })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.startsWith('/api/inventory-report') ? jsonResponse(inventoryReport()) : jsonResponse({ status: 'UP' }),
+      ),
+    );
   });
 
   afterEach(() => {
@@ -16,7 +22,7 @@ describe('App shell', () => {
     ['/inventory', 'Inventory report', 'Inventory'],
     ['/vendors', 'Vendor lookup', 'Vendors'],
     ['/orders', 'Order sync', 'Orders'],
-  ])('renders the placeholder page for %s', async (path, heading, tab) => {
+  ])('renders the page for %s', async (path, heading, tab) => {
     renderRoute(path);
 
     expect(await screen.findByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
