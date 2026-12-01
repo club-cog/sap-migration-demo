@@ -49,6 +49,10 @@ jobs:
           cache: npm
           cache-dependency-path: react_frontend/package-lock.json
       - run: npm ci
+      - name: Generated API types match api/openapi.yaml
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/api/schema.d.ts
       - run: npm run lint
       - run: npm test
       - run: npm run build

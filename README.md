@@ -150,7 +150,7 @@ MUI for components, React Router for `/inventory`, `/vendors` and `/orders` unde
 (`src/components/Layout.tsx`), and TanStack Query for data fetching. `src/api/client.ts` is a typed
 fetch wrapper over the types generated from `api/openapi.yaml`; non-2xx responses throw `ApiError`
 with the backend's `return_message`, which `ErrorState` in `src/components/QueryStates.tsx` displays.
-CI (`.github/workflows/frontend.yml`) fails if the generated types are out of date.
+CI (`.github/workflows/ci.yml`) fails if the generated types are out of date.
 
 ---
 
