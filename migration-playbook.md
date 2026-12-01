@@ -1,7 +1,7 @@
-# SAP ABAP → Python Migration Playbook
+# SAP ABAP → Java/React Migration Playbook
 
-> **Purpose**: Reusable playbook for Devin to migrate custom ABAP objects to Python services.
-> Designed for batch execution across hundreds of custom objects.
+> **Purpose**: Reusable playbook for Devin to migrate custom ABAP objects to Java 21 / Spring Boot
+> services with React frontends. Designed for batch execution across hundreds of custom objects.
 
 ---
 
@@ -9,13 +9,13 @@
 
 This playbook covers migration of **code-based** SAP customizations:
 
-| Source (SAP)              | Target (Python)                     | Pattern     |
-|---------------------------|-------------------------------------|-------------|
-| Custom ALV reports (Z*)   | FastAPI endpoint + pandas           | Report      |
-| RFC function modules      | REST API endpoint                   | Interface   |
-| IDoc processing functions | Event-driven service (queue-based)  | Interface   |
-| Custom BAdI implementations | Service layer module              | Enhancement |
-| SAPscript / Smart Forms   | PDF generation (WeasyPrint/ReportLab) | Report    |
+| Source (SAP)                | Target (Java backend + React frontend)                       | Pattern     |
+|-----------------------------|--------------------------------------------------------------|-------------|
+| Custom ALV reports (Z*)     | Spring REST endpoint + React page with a data grid           | Report      |
+| RFC function modules        | Spring `@RestController` endpoint (+ React page if user-facing) | Interface |
+| IDoc processing functions   | Validated Java records + REST endpoint (or queue consumer)   | Interface   |
+| Custom BAdI implementations | Spring service / strategy bean                               | Enhancement |
+| SAPscript / Smart Forms     | PDF generation service (e.g. OpenPDF, JasperReports)         | Report      |
 
 **Out of scope** (requires SAP functional consultants):
 - IMG configuration / customizing
@@ -28,11 +28,11 @@ This playbook covers migration of **code-based** SAP customizations:
 
 ## Pre-Migration Checklist
 
-Before starting migration of any ABAP object:
+Before starting migration of any ABAP object (details in [pre-migration-checklist.md](pre-migration-checklist.md)):
 
 - [ ] Source ABAP code is exported and accessible
 - [ ] Business owner has confirmed the object is still in use
-- [ ] Target architecture is defined (API framework, database, deployment)
+- [ ] Target architecture is defined (Java 21 / Spring Boot service, React page, REST contract, database, deployment)
 - [ ] Data dictionary dependencies are mapped (which SAP tables are read/written)
 - [ ] Test data is available (sample inputs and expected outputs)
 - [ ] Acceptance criteria defined (functional equivalence tests)
@@ -52,168 +52,191 @@ Read the ABAP program and identify:
 5. **Dependencies**: Called function modules, BAPIs, includes, macros
 6. **Error handling**: SY-SUBRC checks, exception handling, message types
 
-Document these in a structured format before writing any Python code.
+Document these in a structured format before writing any Java or React code.
 
-### Step 2: Design the Python Target
+### Step 2: Design the Java/React Target
 
-Map each ABAP component to its Python equivalent:
+Map each ABAP component to its Java (and, for user-facing screens, React) equivalent, and write the
+endpoint into the REST contract (`api/openapi.yaml`) first:
 
-| ABAP Concept            | Python Equivalent                    |
-|-------------------------|--------------------------------------|
-| Selection screen        | API query parameters / request body  |
-| TYPE definition         | Pydantic BaseModel                   |
-| INTERNAL TABLE          | `list[Model]`                        |
-| FIELD-SYMBOL            | Loop variable / list comprehension   |
-| SELECT ... INTO TABLE   | SQL query → DataFrame or ORM query   |
-| AUTHORITY-CHECK         | JWT / API key middleware              |
-| SY-SUBRC check          | Exception handling / if-else         |
-| MESSAGE TYPE 'E'        | HTTPException / raise                |
-| ALV display             | JSON response                        |
-| RFC interface           | REST/GraphQL endpoint                |
-| IDoc processing         | Message queue consumer               |
-| BAPI call               | Target system API call               |
-| COMMIT WORK             | Database transaction commit          |
-| ROLLBACK WORK           | Database transaction rollback        |
+| ABAP Concept            | Java / React Equivalent                                         |
+|-------------------------|-----------------------------------------------------------------|
+| Selection screen        | `@RequestParam` / `@RequestBody` record; React filter form      |
+| TYPE definition         | Java `record` (Jackson snake_case, Bean Validation annotations) |
+| INTERNAL TABLE          | `List<Record>`                                                  |
+| FIELD-SYMBOL            | Loop variable / stream element                                  |
+| SELECT ... INTO TABLE   | Repository method (Spring Data JPA / JDBC)                      |
+| AUTHORITY-CHECK         | Authorization component / Spring Security (JWT claims)          |
+| SY-SUBRC check          | `Optional` / exception                                          |
+| MESSAGE TYPE 'E'        | Domain exception → `@RestControllerAdvice` → HTTP 4xx body      |
+| RAISE exception         | `throw new VendorNotFoundException(...)`                        |
+| ALV display             | JSON response + React data grid (MUI Data Grid)                 |
+| RFC interface           | `@RestController` endpoint                                      |
+| IDoc processing         | REST endpoint or message queue consumer over validated records  |
+| BAPI call               | Gateway interface to the target system                          |
+| sy-datum                | Injected `java.time.Clock`                                      |
+| COMMIT WORK             | `@Transactional` commit                                         |
+| ROLLBACK WORK           | Exception inside `@Transactional` → rollback                    |
 
 ### Step 3: Create Data Models
 
-For each ABAP TYPE definition or structure:
+For each ABAP TYPE definition or structure, create a Java record:
 
-```python
-from pydantic import BaseModel, Field
-
-class MaterialStock(BaseModel):
-    """Maps to ABAP ty_inventory structure.
-    
-    Source fields: MARA-MATNR, MAKT-MAKTX, MARD-LABST, etc.
-    """
-    material_number: str = Field(description="MATNR")
-    description: str = Field(description="MAKTX")
-    available_stock: Decimal = Field(description="LABST")
+```java
+/**
+ * Single inventory line item — maps to ABAP ty_inventory structure.
+ *
+ * @param materialNumber material number (MATNR)
+ * @param description    material description (MAKTX)
+ * @param availableStock unrestricted stock (LABST)
+ */
+@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+public record InventoryItem(
+        String materialNumber,
+        String description,
+        BigDecimal availableStock,
+        StockStatus stockStatus,
+        LocalDate lastReceiptDate) {
+}
 ```
 
 **Rules**:
-- One model per ABAP structure/table type
-- Include Field descriptions mapping to SAP field names
-- Use Python-native types (Decimal for quantities/amounts, date for DATS)
-- Add docstrings referencing the source ABAP type name
+- One record per ABAP structure/table type, in the object's `model/` package
+- Javadoc `@param` tags map each component to its SAP field name
+- Use `BigDecimal` for quantities/amounts, `LocalDate` for DATS, enums for fixed value sets
+- Validate inputs with Bean Validation (`@NotNull`, `@Min`, `@Max`) on request records
+- Reference the source ABAP type name in the Javadoc
+- Generate the TypeScript types for the frontend from `api/openapi.yaml` (`npm run generate:api`)
 
 ### Step 4: Implement Business Logic
 
-Translate ABAP FORMs/methods to Python functions:
+Translate ABAP FORMs/methods to methods on a Spring `@Service`:
 
-- Each ABAP `FORM` or method → one Python function
-- Preserve the same function name (converted to snake_case)
+- Each ABAP `FORM` or method → one Java method
+- Preserve the same name (converted to camelCase, e.g. `calculate_stock_status` → `calculateStockStatus`)
 - Add comments mapping to ABAP logic for traceability
 - Keep the same control flow structure where possible
+- Inject a `Clock` instead of reading the current date, so date logic is testable
 
 **Critical**: Do NOT "improve" the business logic during migration.
 The goal is **functional equivalence**, not optimization.
 Optimizations come in a separate phase after migration is validated.
 
-### Step 5: Write Equivalence Tests
+### Step 5: Expose the Endpoint and Build the UI
 
-For each migrated function, write tests that verify:
+- Add a `@RestController` in the object's `web/` package that matches the OpenAPI contract
+- Map the object's exceptions to HTTP status codes and an error body with a `@RestControllerAdvice`
+- Build the React page for user-facing objects: the selection screen becomes a form or filter panel,
+  the ALV grid becomes a data grid, and backend error messages are shown inline
+
+### Step 6: Write Equivalence Tests
+
+For each migrated method, write JUnit 5 tests that verify:
 
 1. **Happy path**: Same input → same output as ABAP
 2. **Edge cases**: Empty tables, zero values, null/initial fields
 3. **Boundary conditions**: Threshold values (e.g., stock = reorder point exactly)
 4. **Error cases**: Invalid input → same error behavior as ABAP
 
+Add `@WebMvcTest` controller tests for each endpoint, recorded input/output regression cases for the
+object, React Testing Library tests for the page, and a Playwright test for the main user flow.
+
 Test naming convention:
-```python
-def test_<function_name>_<scenario>():
-    """ABAP: <reference to original logic>."""
+```java
+@Test
+@DisplayName("ABAP: stock < reorder point → red")
+void calculateStockStatus_belowReorderPoint_isRed() { ... }
 ```
 
-### Step 6: Validate and Review
+### Step 7: Validate and Review
 
-- [ ] All tests pass
-- [ ] Every ABAP FORM/method has a corresponding Python function
-- [ ] Every ABAP TYPE has a corresponding Pydantic model
+- [ ] All tests pass (`make test`, `make e2e`)
+- [ ] Every ABAP FORM/method has a corresponding Java method
+- [ ] Every ABAP TYPE has a corresponding Java record
 - [ ] Business logic matches 1:1 (no accidental "improvements")
-- [ ] Error handling covers all ABAP SY-SUBRC / MESSAGE paths
+- [ ] Error handling covers all ABAP SY-SUBRC / MESSAGE / RAISE paths
 - [ ] Comments reference original ABAP code for traceability
 
 ---
 
 ## Migration Patterns by Object Type
 
-### Pattern A: ALV Report → FastAPI + JSON
+### Pattern A: ALV Report → Spring REST + React Grid
 
 ```
-ABAP Flow:                      Python Flow:
-─────────────                   ────────────
-Selection Screen  ─────────►    Query Parameters / Request Body
+ABAP Flow:                      Java / React Flow:
+─────────────                   ──────────────────
+Selection Screen  ─────────►    React filter panel → GET query params
+    │                               │  (@RequestParam → filters record)
+    ▼                               ▼
+SELECT from DB    ─────────►    Repository / JPA query
     │                               │
     ▼                               ▼
-SELECT from DB    ─────────►    SQL Query / ORM / Data Warehouse
+LOOP + Calculate  ─────────►    Service method over List<Record> (streams)
     │                               │
     ▼                               ▼
-LOOP + Calculate  ─────────►    List comprehension + functions
+Filter + Sort     ─────────►    stream().filter() + Comparator
     │                               │
     ▼                               ▼
-Filter + Sort     ─────────►    filter() + sort()
-    │                               │
-    ▼                               ▼
-ALV Display       ─────────►    JSON Response + Dashboard
+ALV Display       ─────────►    JSON response → React data grid + summary cards
 ```
 
-### Pattern B: RFC Function → REST API
+### Pattern B: RFC Function → REST Controller
 
 ```
-ABAP Flow:                      Python Flow:
-─────────────                   ────────────
-IMPORTING params  ─────────►    Path/query params or request body
+ABAP Flow:                      Java Flow:
+─────────────                   ──────────
+IMPORTING params  ─────────►    @RequestBody record (Bean Validation)
     │                               │
     ▼                               ▼
-AUTHORITY-CHECK   ─────────►    Auth middleware (JWT/API key)
+AUTHORITY-CHECK   ─────────►    Authorization component / Spring Security
     │                               │
     ▼                               ▼
-SELECT data       ─────────►    Database query
+SELECT data       ─────────►    Repository query
     │                               │
     ▼                               ▼
-Process + calc    ─────────►    Service function
+Process + calc    ─────────►    @Service method
     │                               │
     ▼                               ▼
-EXPORTING params  ─────────►    JSON response body
+EXPORTING params  ─────────►    Response record → JSON body
     │                               │
     ▼                               ▼
-RAISE exception   ─────────►    HTTPException / error response
+RAISE exception   ─────────►    Domain exception → @RestControllerAdvice → 4xx
 ```
 
-### Pattern C: IDoc Processing → Event-Driven Service
+### Pattern C: IDoc Processing → Validated Records + Endpoint
 
 ```
-ABAP Flow:                      Python Flow:
-─────────────                   ────────────
-IDoc Control rec  ─────────►    Message envelope (ID, type, sender)
+ABAP Flow:                      Java Flow:
+─────────────                   ──────────
+IDoc Control rec  ─────────►    Message envelope record (ID, type, sender)
     │                               │
     ▼                               ▼
-Parse segments    ─────────►    JSON deserialization
-(E1EDK01, etc.)                 (Pydantic model validation)
+Parse segments    ─────────►    JSON → typed records
+(E1EDK01, etc.)                 (@Valid header, partner and item records)
     │                               │
     ▼                               ▼
-Validate data     ─────────►    validate_order() function
+Validate data     ─────────►    validateOrder() service method
     │                               │
     ▼                               ▼
 Map to BAPI       ─────────►    Map to target system payload
     │                               │
     ▼                               ▼
-BAPI call         ─────────►    Target API call
+BAPI call         ─────────►    Gateway interface call
     │                               │
     ▼                               ▼
-COMMIT/ROLLBACK   ─────────►    Transaction commit/rollback
+COMMIT/ROLLBACK   ─────────►    @Transactional commit/rollback
     │                               │
     ▼                               ▼
-IDoc status       ─────────►    Processing result record
+IDoc status       ─────────►    Result record returned by POST endpoint
+                                (React page shows per-order results)
 ```
 
 ---
 
-## Common ABAP → Python Translations
+## Common ABAP → Java Translations
 
-### Internal Table Operations
+### Internal Table Operations → `List<Record>` and Streams
 
 ```abap
 " ABAP
@@ -223,14 +246,16 @@ LOOP AT lt_data INTO ls_data WHERE status = 'A'.
 ENDLOOP.
 ```
 
-```python
-# Python
-for item in data:
-    if item.status == "A":
-        item.amount = item.quantity * item.price
+```java
+// Java: records are immutable, so map to a new list instead of MODIFY
+List<LineItem> updated = data.stream()
+        .map(item -> "A".equals(item.status())
+                ? item.withAmount(item.quantity().multiply(item.price()))
+                : item)
+        .toList();
 ```
 
-### SELECT with JOIN
+### SELECT with JOIN → Repository / JPA
 
 ```abap
 " ABAP
@@ -241,18 +266,51 @@ SELECT a~matnr b~maktx a~mtart
   WHERE a~mtart IN s_mtart.
 ```
 
-```python
-# Python (SQLAlchemy)
-query = (
-    select(Material.number, MaterialText.description, Material.type)
-    .join(MaterialText, MaterialText.material == Material.number)
-    .where(MaterialText.language == locale)
-    .where(Material.type.in_(material_types))
-)
-materials = session.execute(query).all()
+```java
+// Java (Spring Data JPA)
+public record MaterialRow(String number, String description, String type) {}
+
+public interface MaterialRepository extends JpaRepository<Material, String> {
+
+    @Query("""
+            select new com.acmeretail.MaterialRow(m.number, t.description, m.type)
+            from Material m
+            join MaterialText t on t.material = m.number and t.language = :language
+            where m.type in :types
+            """)
+    List<MaterialRow> findMaterials(@Param("language") String language,
+                                    @Param("types") Collection<String> types);
+}
 ```
 
-### Error Handling
+### Error Handling: SY-SUBRC / RAISE → Exceptions + `@ControllerAdvice`
+
+```abap
+" ABAP
+SELECT SINGLE * FROM lfa1 INTO ls_lfa1 WHERE lifnr = iv_lifnr.
+IF sy-subrc <> 0.
+  RAISE vendor_not_found.
+ENDIF.
+```
+
+```java
+// Java: service throws a domain exception ...
+Vendor vendor = vendorRepository.findById(vendorNumber)
+        .orElseThrow(() -> new VendorNotFoundException(vendorNumber));
+
+// ... and a controller advice maps it to an HTTP status and error body
+@RestControllerAdvice(assignableTypes = VendorLookupController.class)
+public class VendorLookupExceptionHandler {
+
+    @ExceptionHandler(VendorNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse vendorNotFound(VendorNotFoundException e) {
+        return new ErrorResponse(1, e.getMessage());
+    }
+}
+```
+
+BAPI calls with commit/rollback:
 
 ```abap
 " ABAP
@@ -272,15 +330,20 @@ ELSE.
 ENDIF.
 ```
 
-```python
-# Python
-try:
-    order_number = create_order(order_data)
-    db.commit()
-    return OrderResult(status="created", order_number=order_number)
-except OrderCreationError as exc:
-    db.rollback()
-    return OrderResult(status="failed", errors=[str(exc)])
+```java
+// Java: OrderCreationException thrown inside the transaction rolls it back
+@Transactional(rollbackFor = OrderCreationException.class)
+public String createOrder(OrderHeader order) throws OrderCreationException {
+    return gateway.createSalesOrder(order);
+}
+
+// Caller turns the outcome into the IDoc status equivalent (53 = created, 51 = failed)
+try {
+    String orderNumber = orderService.createOrder(order);
+    return OrderSyncResult.created(order, orderNumber);
+} catch (OrderCreationException e) {
+    return OrderSyncResult.failed(order, List.of(e.getMessage()));
+}
 ```
 
 ---
@@ -289,12 +352,13 @@ except OrderCreationError as exc:
 
 Before marking any migrated object as complete:
 
-- [ ] All unit tests pass
-- [ ] Code follows project style guide (PEP 8, type hints, docstrings)
-- [ ] No ABAP-isms in Python (e.g., SY-SUBRC patterns, INITIAL checks)
-- [ ] Pydantic models validate input/output correctly
-- [ ] Error messages are clear and actionable
+- [ ] All tests pass: JUnit (`./mvnw verify`), React lint + Vitest + build, Playwright e2e
+- [ ] Code follows project style (Java records, constructor injection, Javadoc; strict TypeScript, ESLint clean)
+- [ ] No ABAP-isms in Java (e.g., SY-SUBRC-style return codes, INITIAL checks, global state)
+- [ ] Request records validate input (Bean Validation) and the OpenAPI contract matches the controller
+- [ ] Generated frontend API types are up to date with `api/openapi.yaml`
+- [ ] Error responses are clear and actionable, and the React page shows them
 - [ ] Logging captures key business events
 - [ ] Migration comments reference original ABAP line/form names
-- [ ] No hardcoded values that should be configurable
+- [ ] No hardcoded values that should be configurable (`application.properties`)
 - [ ] Performance is acceptable for expected data volumes

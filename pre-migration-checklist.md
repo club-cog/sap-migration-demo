@@ -1,8 +1,8 @@
 # Pre-Migration Prerequisites Checklist
 
 Expands the **Pre-Migration Checklist** in [migration-playbook.md](migration-playbook.md) with scope
-confirmation and per-object analysis prerequisites. Work through this before writing any Python for
-an ABAP object.
+confirmation and per-object analysis prerequisites. Work through this before writing any Java or
+React code for an ABAP object.
 
 ---
 
@@ -13,7 +13,10 @@ an ABAP object.
 
 ## 2. Target definition
 
-- [ ] Target architecture is defined (API framework, database, deployment)
+- [ ] Backend target is defined: Java 21 / Spring Boot 3 service (package layout `model/`, `service/`, `web/`), built with the Maven wrapper
+- [ ] Frontend target is defined: React 18 + TypeScript page (Vite, MUI, TanStack Query) and its route
+- [ ] REST contract is agreed in `api/openapi.yaml` (endpoints, request/response schemas, error body)
+- [ ] Data access is defined (repository interface, database/JPA or warehouse source) and the deployment target
 
 ## 3. Dependencies & data
 
@@ -22,7 +25,7 @@ an ABAP object.
 
 ## 4. Acceptance
 
-- [ ] Acceptance criteria defined (functional equivalence tests)
+- [ ] Acceptance criteria defined (functional equivalence tests: JUnit service/controller tests, recorded regression cases, React and Playwright tests for the page)
 
 ## 5. Scope confirmation (in vs. out)
 
@@ -35,7 +38,7 @@ out-of-scope items that need SAP functional consultants:
 
 ## 6. Analysis inputs gathered (per object)
 
-Document these from the ABAP source before writing Python:
+Document these from the ABAP source before writing Java or React code:
 
 - [ ] Input parameters (selection screen fields, function module imports, IDoc segments)
 - [ ] Data sources (SAP tables accessed and their joins)
